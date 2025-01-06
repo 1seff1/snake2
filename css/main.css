@@ -1,0 +1,47 @@
+/* [HEADER] */
+header {
+  padding: 10px;
+  background-image: linear-gradient(to bottom right, #f6f5f5, #ffffff);
+  position: fixed; 
+  top: 0;
+  left: 0;
+  width: 100%;
+  text-align: center;
+}
+ 
+/* [DOES NOT MATTER] */
+html, body, div {
+  font-family: 'Roboto', sans-serif;
+  padding: 0;
+  margin: 0;
+}
+
+body {
+  background-image: url("bgr.jpg");
+ background-repeat: repeat-y;
+ background-size: cover;
+
+}
+
+/* Add a card effect for articles */
+.card {
+   padding: 20px;
+   margin-top: 20px;
+   background-image: linear-gradient(to bottom right, #f6f5f5, #ffffff);
+   opacity: 0.7;
+   
+}
+
+.title {
+	margin-top: 45px; 
+  padding: 5px;
+  font-size: 40px;
+  text-align: center;
+  background: white;
+  opacity: 0.7;
+}
+
+.leftcolumn {   
+  margin: 0 auto;
+  width: 75%;
+}
