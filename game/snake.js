@@ -413,8 +413,6 @@ class Renderer {
       if (actor) {
         asset = this.assets.get(actor.type);
         
-        if (actor.type === "d")
-        console.log("door: " + actor.stride);
         if (asset) {
           y += actor.offsetY;
           x += actor.offsetX;
