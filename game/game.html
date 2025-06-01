@@ -15,16 +15,16 @@
         <canvas id="board" width="434" height="434" style="border:1px dotted" tabindex="1">
         </canvas>
 
-        <table style="float: bottom;">
+        <table style="float: bottom; margin-top: 10px; margin-left: 134px;">
             <tr>
                 <td></td>
-                <td><button id="btn_up" type="button">up</button></td>
+                <td><button id="btn_up" type="button" style="width:50px; height:50px">up</button></td>
                 <td></td>
             </tr>
             <tr>
-                <td><button id="btn_left" type="button">left</button></td>
-                <td><button id="btn_down" type="button">down</button></td>
-                <td><button id="btn_right" type="button">right</button></td>
+                <td><button id="btn_left" type="button" style="width:50px; height:50px">left</button></td>
+                <td><button id="btn_down" type="button" style="width:50px; height:50px">down</button></td>
+                <td><button id="btn_right" type="button" style="width:50px; height:50px">right</button></td>
             </tr>
         </table>
 
@@ -37,11 +37,11 @@
         <img id="door" src="../assets/door.png" hidden></img>
         <p hidden id="fps">fps:</p>
 
-        <footer>
+        <div style="margin-top: 50px;">
             <button type="button" onclick="initGame()">Start</button>
             <button type="button" onclick="pauseGame()">Pause</button>
             <button type="button" onclick="resume()">Resume</button>
-        </footer>
+        </div>
     </div>
     <footer>
         <nav><a href="../index.html">Back to home</a></nav>
