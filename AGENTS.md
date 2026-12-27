@@ -4,14 +4,14 @@ Instructions for AI coding agents (Claude Code, Codex, Copilot, Cursor and other
 
 ## What this is
 
-A Snake game in plain JavaScript on a canvas, with ten levels. It is a personal side project.
+A Snake game in plain JavaScript on a canvas, with ten levels. It is a personal side project. The repo is public, and GitHub Pages serves the `main` branch at <https://1seff1.github.io/snake2/>, so a push to `main` updates the live game.
 
 ```
 index.html         the page: board, on-screen buttons, sprites as hidden <img> tags
 style.css          styles
 game/snake.js      the whole game, levels at the end
 assets/            sprites (PNG)
-docs/              README picture
+docs/              README animation
 ```
 
 ## How it works

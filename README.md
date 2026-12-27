@@ -2,13 +2,15 @@
 
 The classic Snake game in plain JavaScript on a canvas. No libraries, no build step.
 
-![Level 4: the snake moves along the top wall, above a heart built from bricks](docs/level4.png)
+[![The snake eats all the dots around a heart built from bricks and leaves through the door](docs/snake.gif)](https://1seff1.github.io/snake2/)
+
+**[Play it in your browser](https://1seff1.github.io/snake2/)**. It works on phones too.
 
 I wrote the first version in 2016 and cleaned it up in 2025.
 
 ## Play
 
-Clone the repo and open `index.html` in a browser. You don't need a server. Pick a direction to start.
+Open the [online version](https://1seff1.github.io/snake2/), or clone the repo and open `index.html`. You don't need a server. Pick a direction to start.
 
 - Steer with the arrow keys, the buttons below the board, or by swiping on the board.
 - Press P or *Pause* to take a break. The game also pauses when you switch to another tab.
