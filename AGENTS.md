@@ -19,9 +19,10 @@ docs/              README image
 
 Everything is in `game/snake.js`, as a classic script without modules, so it runs from `file://`.
 
-- `Logic` is the state machine: `INIT`, `LOAD_LEVEL`, `RUNNING`, `GAME_OVER`. `initGame()` creates it when the player clicks *Start*, and a `setInterval` calls `run()`.
+- `Logic` is the state machine: `INIT`, `LOAD_LEVEL`, `RUNNING`, `GAME_OVER`. `initGame()` stops the old game and creates a new `Logic` when the player clicks *Start*. `run()` is called by `requestAnimationFrame` and updates the game in fixed steps (`STEP`), so the speed (`SPEED`, in tiles per second) is the same on every device.
 - `Level` holds the tiles in `actors`, a flat array with the index `y * width + x`. The snake is not in that array. It is a linked list from `head` to `tail` through `before`, and `next` points back towards the head.
-- `Snake.update` moves the head in fractions of a tile. When the rounded position reaches a new tile, every part takes the index of the part in front of it, and then `checkCollision` runs.
+- `Snake.update` moves the head one whole tile at a time. Then every part takes the index of the part in front of it, and `checkCollision` runs.
+- `Snake.turn` stores up to two turns. Each new tile uses one of them, so quick key presses cannot reverse the snake.
 - `EventManager` queues `eatDot`, `dead` and `win`. `Level` and `Logic` listen to them.
 - `Renderer` draws the tiles, then the snake. Sprites with several frames are strips, and `stride` or `animation` picks the frame.
 - The on-screen buttons send artificial `keydown` events, so there is one input path.
@@ -30,13 +31,8 @@ A level is an array of strings with the same length. `h` must come before `t` wh
 
 ## Known bugs
 
-- *Start* clicked twice runs two games at once. The first timer is never stopped.
-- *Resume* during play starts a second timer, so the game runs twice as fast.
-- `Logic.controller` handles every key: other keys stop the snake, and browser keys such as F5 and Tab are blocked.
-- Two quick turns within one tile can send the snake back into itself, which ends the game.
-- The speed is a fixed step per timer tick, not based on elapsed time, so it depends on the browser's timer.
 - After the last level or a collision, the game stops without a message.
-- "Back to home" in `game/game.html` and `editor/editor.html` points to `index.html`, which does not exist. The start page is `snake.html`.
+- `Snake.grow` places the new tail using the direction of the head. If the tail points another way, it is drawn in the wrong place until the next move.
 
 Remove a bug from this list in the commit that fixes it.
 
