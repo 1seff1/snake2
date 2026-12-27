@@ -8,7 +8,7 @@ I wrote the first version in 2016 and cleaned it up in 2025.
 
 ## Play
 
-Clone the repo and open `snake.html` in a browser. You don't need a server. Click *Play* and pick a direction to start.
+Clone the repo and open `index.html` in a browser. You don't need a server. Pick a direction to start.
 
 - Steer with the arrow keys, the buttons below the board, or by swiping on the board.
 - Press P or *Pause* to take a break. The game also pauses when you switch to another tab.
@@ -32,8 +32,6 @@ Levels are text at the end of `game/snake.js`. Each character is one tile:
 | space | Free |
 
 Add the new level to `levelDefinitions` in the `Logic` class.
-
-The "Create a Level" page is only a placeholder so far.
 
 ## License
 

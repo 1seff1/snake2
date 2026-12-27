@@ -1,0 +1,63 @@
+/* Colours follow the sprites: brick grey and the mint green board. */
+:root {
+  color-scheme: dark;
+  --bg: #1d2321;
+  --panel: #2a322f;
+  --text: #eef5ef;
+  --muted: #aebbb2;
+  --board: #f0fff0;
+  --brick: #c3c3c3;
+  --shadow: #0f1312;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  padding: 1rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+  background: var(--bg);
+  color: var(--text);
+  font: 1rem/1.5 ui-monospace, "Cascadia Mono", Consolas, Menlo, monospace;
+}
+
+h1 { margin: 0; font-size: 2rem; line-height: 1.2; letter-spacing: .15em; text-transform: uppercase; }
+p { margin: 0; }
+:focus-visible { outline: 3px solid var(--text); outline-offset: 3px; }
+
+header { text-align: center; }
+main { width: 100%; max-width: 442px; display: flex; flex-direction: column; align-items: center; gap: 1rem; }
+footer { margin-top: auto; color: var(--muted); font-size: .85rem; text-align: center; }
+
+/* Blocky buttons that move down when pressed. */
+.button {
+  display: inline-grid;
+  place-items: center;
+  min-height: 2.75rem;
+  padding: .4rem 1.1rem;
+  border: 2px solid var(--brick);
+  background: var(--panel);
+  color: var(--text);
+  box-shadow: 0 4px 0 var(--shadow);
+  font: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.button:hover { background: #38433f; }
+.button:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--shadow); }
+.button:disabled { opacity: .45; cursor: default; }
+
+/* Game page */
+#status { align-self: stretch; text-align: center; }
+#board { display: block; max-width: 100%; height: auto; border: 4px solid var(--shadow); background: var(--board); touch-action: none; }
+.actions { display: flex; gap: .75rem; }
+.actions .button { min-width: 8rem; }
+.pad { display: grid; grid-template-columns: repeat(3, 3.5rem); gap: .5rem; }
+.pad .button { height: 3.5rem; padding: 0; }
+.pad svg { width: 1.4rem; height: 1.4rem; fill: currentColor; }
+#btn_up { grid-column: 2; }
+#btn_left { grid-column: 1; }

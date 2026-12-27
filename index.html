@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Snake</title>
+  <link rel="stylesheet" href="./style.css">
+</head>
+
+<body>
+  <header>
+    <h1>Snake</h1>
+  </header>
+  <main>
+    <p id="status" role="status"></p>
+    <canvas id="board" width="434" height="434" role="img" aria-label="Snake board"></canvas>
+
+    <div class="pad">
+      <button id="btn_up" class="button" type="button" aria-label="Up"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M5 1 L9 8 H1 Z"/></svg></button>
+      <button id="btn_left" class="button" type="button" aria-label="Left"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M1 5 L8 1 V9 Z"/></svg></button>
+      <button id="btn_down" class="button" type="button" aria-label="Down"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M5 9 L1 2 H9 Z"/></svg></button>
+      <button id="btn_right" class="button" type="button" aria-label="Right"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M9 5 L2 9 V1 Z"/></svg></button>
+    </div>
+
+    <div class="actions">
+      <button id="btn_new" class="button" type="button">New game</button>
+      <button id="btn_pause" class="button" type="button">Pause</button>
+    </div>
+  </main>
+  <footer>
+    <p>&copy; 2016 Stofa</p>
+    <p id="fps" hidden></p>
+  </footer>
+
+  <!-- Sprites for the canvas -->
+  <div hidden>
+    <img id="wall" src="./assets/wall.png" alt="">
+    <img id="dot" src="./assets/dot.png" alt="">
+    <img id="snake" src="./assets/snake.png" alt="">
+    <img id="dead" src="./assets/dead.png" alt="">
+    <img id="body" src="./assets/body.png" alt="">
+    <img id="tail" src="./assets/tail.png" alt="">
+    <img id="door" src="./assets/door.png" alt="">
+  </div>
+  <script src="./game/snake.js"></script>
+</body>
+
+</html>

@@ -4,6 +4,7 @@ const STEP = 1000.0 / 60.0;     // game time per update, in ms
 const MAX_ELAPSED = 100;        // longest gap to catch up on, e.g. after switching tabs
 const SPEED = 15;               // tiles per second
 const ANIMATION_TIME = 360;     // ms per frame of the body animation
+const FONT = 'ui-monospace, "Cascadia Mono", Consolas, Menlo, monospace'; // as in style.css
 const SWIPE_DISTANCE = 24;      // px a finger has to move for a turn
 
 // Actors ----------------------------------------------------------------------
@@ -459,9 +460,9 @@ class Renderer {
 
         this.context.fillStyle = "#ffffff";
         this.context.textAlign = "center";
-        this.context.font = "bold 28px system-ui, sans-serif";
+        this.context.font = "bold 28px " + FONT;
         this.context.fillText(message.title, middle, top + 40);
-        this.context.font = "16px system-ui, sans-serif";
+        this.context.font = "16px " + FONT;
         this.context.fillText(message.text, middle, top + 68);
     }
 };
