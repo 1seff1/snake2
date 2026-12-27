@@ -6,7 +6,7 @@ The classic Snake game in plain JavaScript on a canvas. No libraries, no build s
 
 **[Play it in your browser](https://1seff1.github.io/snake2/)**. It works on phones too.
 
-I wrote the first version in 2016 and cleaned it up in 2025.
+I wrote the first version in 2016 and cleaned it up in 2025. In 2026 I reworked it, with bug fixes, six more levels, touch control and a new look.
 
 ## Play
 
