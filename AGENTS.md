@@ -19,22 +19,17 @@ docs/              README image
 
 Everything is in `game/snake.js`, as a classic script without modules, so it runs from `file://`.
 
-- `Logic` is the state machine: `INIT`, `LOAD_LEVEL`, `RUNNING`, `GAME_OVER`. `initGame()` stops the old game and creates a new `Logic` when the player clicks *Start*. `run()` is called by `requestAnimationFrame` and updates the game in fixed steps (`STEP`), so the speed (`SPEED`, in tiles per second) is the same on every device.
+- `Logic` is the state machine: `INIT`, `LOAD_LEVEL`, `RUNNING`, `GAME_OVER`, `WON`. `initGame()` stops the old game and creates a new `Logic`. It runs when the page loads and when the player clicks *New game*. `run()` is called by `requestAnimationFrame` and updates the game in fixed steps (`STEP`), so the speed (`SPEED`, in tiles per second) is the same on every device.
 - `Level` holds the tiles in `actors`, a flat array with the index `y * width + x`. The snake is not in that array. It is a linked list from `head` to `tail` through `before`, and `next` points back towards the head.
 - `Snake.update` moves the head one whole tile at a time. Then every part takes the index of the part in front of it, and `checkCollision` runs.
 - `Snake.turn` stores up to two turns. Each new tile uses one of them, so quick key presses cannot reverse the snake.
 - `EventManager` queues `eatDot`, `dead` and `win`. `Level` and `Logic` listen to them.
 - `Renderer` draws the tiles, then the snake. Sprites with several frames are strips, and `stride` or `animation` picks the frame.
-- The on-screen buttons send artificial `keydown` events, so there is one input path.
+- `Logic.show` draws the board, the message from `getMessage()` and the status line. A paused game is `RUNNING` without an `updateHandle`.
+- Keys, on-screen buttons and swipes all end in `Logic.turn`. `initControls` connects the buttons and the swipes once per page.
+- The snake waits at the start of each level until the player picks a direction.
 
-A level is an array of strings with the same length. `h` must come before `t` when you read from the top left, because the tail is attached to the head. `Snake.grow` uses the level height as the row length, so levels must be square.
-
-## Known bugs
-
-- After the last level or a collision, the game stops without a message.
-- `Snake.grow` places the new tail using the direction of the head. If the tail points another way, it is drawn in the wrong place until the next move.
-
-Remove a bug from this list in the commit that fixes it.
+A level is an array of strings with the same length. `h` must come before `t` when you read from the top left, because the tail is attached to the head. The canvas has room for 31 × 31 tiles.
 
 ## Check a change
 
@@ -44,7 +39,7 @@ There are no tests and no build. Check the syntax, then play in a browser:
 node --check game/snake.js
 ```
 
-Play at least one level to the end, and test what you changed with the keyboard and with the on-screen buttons.
+Play at least one level to the end, and test what you changed with the keyboard, the on-screen buttons and by swiping.
 
 ## Rules
 

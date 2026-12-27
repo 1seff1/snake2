@@ -8,10 +8,11 @@ I wrote the first version in 2016 and cleaned it up in 2025.
 
 ## Play
 
-Clone the repo and open `snake.html` in a browser. You don't need a server. Click *Play*, then *Start*.
+Clone the repo and open `snake.html` in a browser. You don't need a server. Click *Play* and pick a direction to start.
 
-- Steer with the arrow keys or the buttons below the board.
-- Eat all the dots. Each one makes the snake longer.
+- Steer with the arrow keys, the buttons below the board, or by swiping on the board.
+- Press P or *Pause* to take a break. The game also pauses when you switch to another tab.
+- Eat all the dots. Each one is worth 10 points and makes the snake longer.
 - Then the door in the top wall opens. Go through it to reach the next level.
 - Don't hit a wall, the closed door or yourself.
 

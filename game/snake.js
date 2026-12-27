@@ -4,6 +4,7 @@ const STEP = 1000.0 / 60.0;     // game time per update, in ms
 const MAX_ELAPSED = 100;        // longest gap to catch up on, e.g. after switching tabs
 const SPEED = 15;               // tiles per second
 const ANIMATION_TIME = 360;     // ms per frame of the body animation
+const SWIPE_DISTANCE = 24;      // px a finger has to move for a turn
 
 // Actors ----------------------------------------------------------------------
 class Actor {
@@ -87,28 +88,14 @@ class Snake extends Actor {
         tail.before = body;
         body.next = tail;
     }
-    grow(tail, body, levelHeight) {
+    // Adds a body part in front of the tail. The tail goes back to the tile it has just left.
+    grow(tail, body, previousTailIndex) {
         body.index = tail.index;
         body.next = tail.next;
         body.before = tail;
         tail.next = body;
         body.next.before = body;
-        tail.index = tail.next.index;
-
-        switch (this.direction) {
-            case "u":
-                tail.index += levelHeight;
-                break;
-            case "d":
-                tail.index -= levelHeight;
-                break;
-            case "r":
-                tail.index--;
-                break;
-            case "l":
-                tail.index++;
-                break;
-        }
+        tail.index = previousTailIndex;
 
         return tail;
     }
@@ -196,6 +183,7 @@ class Level {
         this.actors = [];
         this.head = null;
         this.tail = null;
+        this.previousTailIndex = -1;
         this.eventManager = eventManager;
         this.numberOfDots = 0;
 
@@ -246,6 +234,7 @@ class Level {
 
         let head = this.head;
         if (head && head.update(elapsedTime)) {
+            this.previousTailIndex = this.tail.index;
             head.updateIndices(this.tail);
             head.index = head.y * this.width + head.x;
             this.checkCollision(head.index);
@@ -389,7 +378,7 @@ class Renderer {
         this.assets.set("d", door);
 
     }
-    update(elapsedTime) {
+    update(elapsedTime, message) {
         this.second += elapsedTime;
         this.animationTime += elapsedTime;
 
@@ -398,7 +387,7 @@ class Renderer {
             this.animation = (this.animation + 4) % 5; // the frames run backwards
         }
 
-        this.draw();
+        this.draw(message);
         this.fps++;
 
         if (this.second >= 1000.0) {
@@ -411,7 +400,7 @@ class Renderer {
         this.context.fillStyle = "#f0fff0";
         this.context.fillRect(0, 0, this.canvas.width, this.canvas.height);
     }
-    draw() {
+    draw(message) {
         this.clearDisplay();
 
         let actors = this.level.actors;
@@ -457,6 +446,23 @@ class Renderer {
 
             snake = snake.before;
         } while (snake);
+
+        if (message)
+            this.drawMessage(message);
+    }
+    drawMessage(message) {
+        const middle = this.canvas.width / 2;
+        const top = this.canvas.height / 2 - 45;
+
+        this.context.fillStyle = "rgba(32, 32, 32, 0.85)";
+        this.context.fillRect(0, top, this.canvas.width, 90);
+
+        this.context.fillStyle = "#ffffff";
+        this.context.textAlign = "center";
+        this.context.font = "bold 28px system-ui, sans-serif";
+        this.context.fillText(message.title, middle, top + 40);
+        this.context.font = "16px system-ui, sans-serif";
+        this.context.fillText(message.text, middle, top + 68);
     }
 };
 //------------------------------------------------------------------------------
@@ -467,6 +473,8 @@ class Logic {
     constructor() {
         this.state = "INIT";
         this.levelDefinitions = [level1, level2, level3, level4];
+        this.numberOfLevels = this.levelDefinitions.length;
+        this.score = 0;
         this.actorFactory = new ActorFactory();
         this.currentLevel = null;
         this.renderer = new Renderer(TILE_WIDTH, TILE_HEIGHT, null);
@@ -488,24 +496,77 @@ class Logic {
         this.resume();
     }
     dotEaten(data) {
-        let tail = this.currentLevel.tail;
-        let body = this.actorFactory.createActor("*", tail.x, tail.y);
-        let h = this.currentLevel.height;
+        const level = this.currentLevel;
+        const tail = level.tail;
+        const body = this.actorFactory.createActor("*", tail.x, tail.y);
 
-        this.currentLevel.tail = this.currentLevel.head.grow(tail, body, h);
+        level.tail = level.head.grow(tail, body, level.previousTailIndex);
+        this.score += data.points;
     }
     controller(event) {
         const directions = { ArrowLeft: "l", ArrowUp: "u", ArrowRight: "r", ArrowDown: "d" };
         const direction = directions[event.key];
 
         // Leave all other keys, and the arrows outside a running game, to the browser.
-        if (!direction || event.ctrlKey || event.altKey || event.metaKey)
-            return;
-        if (this.state !== "RUNNING" || this.updateHandle === null)
+        if (event.ctrlKey || event.altKey || event.metaKey)
             return;
 
-        event.preventDefault();
-        this.currentLevel.head.turn(direction);
+        if (event.key === "p" || event.key === "P") {
+            if (!event.repeat)
+                this.togglePause();
+        } else if (direction && this.isPlaying()) {
+            event.preventDefault();
+
+            // A key that is still held down must not start the next level.
+            if (!event.repeat)
+                this.turn(direction);
+        }
+    }
+    turn(direction) {
+        if (this.isPlaying())
+            this.currentLevel.head.turn(direction);
+    }
+    isPlaying() {
+        return this.state === "RUNNING" && this.updateHandle !== null;
+    }
+    isPaused() {
+        return this.state === "RUNNING" && this.updateHandle === null;
+    }
+    // The snake waits at the start of a level until the player picks a direction.
+    isWaiting() {
+        const head = this.currentLevel.head;
+        return this.state === "RUNNING" && !head.direction && !head.turns.length;
+    }
+    getMessage() {
+        if (this.state === "WON")
+            return { title: "You won!", text: "All levels done with " + this.score + " points" };
+        if (this.state === "GAME_OVER")
+            return { title: "Game over", text: "You reached level " + this.getLevelNumber() + " with " + this.score + " points" };
+        if (this.isPaused())
+            return { title: "Paused", text: "Press P or Resume to go on" };
+        if (this.isWaiting())
+            return { title: "Level " + this.getLevelNumber(), text: "Press an arrow key or swipe to start" };
+        return null;
+    }
+    getLevelNumber() {
+        return this.numberOfLevels - this.levelDefinitions.length;
+    }
+    // Draws the board and updates the texts around it.
+    show(elapsedTime) {
+        const message = this.getMessage();
+        const status = "Level " + this.getLevelNumber() + " of " + this.numberOfLevels + " · Score " + this.score;
+        const statusElement = document.getElementById("status");
+        const pauseButton = document.getElementById("btn_pause");
+        const pauseText = this.isPaused() ? "Resume" : "Pause";
+
+        this.renderer.update(elapsedTime, message);
+
+        // Only touch the page when something has changed.
+        if (statusElement.textContent !== status)
+            statusElement.textContent = status;
+        if (pauseButton.textContent !== pauseText)
+            pauseButton.textContent = pauseText;
+        pauseButton.disabled = this.isOver();
     }
     loadLevel(levelDefinition) {
         const w = levelDefinition[0].length;
@@ -526,22 +587,36 @@ class Logic {
         this.state = "GAME_OVER";
     }
     win(data) {
-        this.state = "LOAD_LEVEL";
+        this.state = this.levelDefinitions.length ? "LOAD_LEVEL" : "WON";
     }
     pause() {
+        if (!this.isPlaying())
+            return;
+
         cancelAnimationFrame(this.updateHandle);
         this.updateHandle = null;
+        this.show(0);
     }
     resume() {
-        if (this.updateHandle !== null || this.state === "GAME_OVER")
+        if (this.updateHandle !== null || this.isOver())
             return;
 
         this.lastTime = performance.now();
         this.updateHandle = requestAnimationFrame(this.run.bind(this));
     }
+    togglePause() {
+        if (this.isPaused())
+            this.resume();
+        else
+            this.pause();
+    }
+    isOver() {
+        return this.state === "GAME_OVER" || this.state === "WON";
+    }
     // Ends this game for good, so that a new one can start.
     stop() {
-        this.pause();
+        cancelAnimationFrame(this.updateHandle);
+        this.updateHandle = null;
         removeEventListener("keydown", this.onKeyDown);
     }
     run(time) {
@@ -553,10 +628,6 @@ class Logic {
                 this.state = "LOAD_LEVEL";
                 break;
             case "LOAD_LEVEL":
-                if (!this.levelDefinitions.length) {
-                    this.state = "GAME_OVER";
-                    break;
-                }
                 this.currentLevel = this.loadLevel(this.levelDefinitions.shift());
                 this.renderer.level = this.currentLevel;
                 this.pendingTime = 0;
@@ -570,11 +641,11 @@ class Logic {
                     this.currentLevel.update(STEP);
                     this.eventManager.update(STEP);
                 }
-                this.renderer.update(elapsedTime);
+                this.show(elapsedTime);
                 break;
         }
 
-        if (this.state === "GAME_OVER")
+        if (this.isOver())
             this.stop();
         else
             this.updateHandle = requestAnimationFrame(this.run.bind(this));
@@ -586,19 +657,49 @@ function initGame() {
         logic.stop();
     logic = new Logic();
 }
-function pauseGame() {
-    if (logic)
-        logic.pause();
-}
-function resume() {
-    if (logic)
-        logic.resume();
-}
 
-// The on-screen buttons act like the arrow keys.
-for (const [id, key] of [["btn_up", "ArrowUp"], ["btn_down", "ArrowDown"], ["btn_left", "ArrowLeft"], ["btn_right", "ArrowRight"]]) {
-    document.getElementById(id).addEventListener("click", () =>
-        document.dispatchEvent(new KeyboardEvent("keydown", { key: key, bubbles: true, cancelable: true })));
+function initControls() {
+    const board = document.getElementById("board");
+    let touch = null;
+
+    document.getElementById("btn_new").addEventListener("click", initGame);
+    document.getElementById("btn_pause").addEventListener("click", () => logic.togglePause());
+
+    for (const [id, direction] of [["btn_up", "u"], ["btn_down", "d"], ["btn_left", "l"], ["btn_right", "r"]]) {
+        document.getElementById(id).addEventListener("click", () => logic.turn(direction));
+    }
+
+    // Swipe on the board. One long swipe can make several turns.
+    board.addEventListener("pointerdown", event => {
+        if (event.pointerType !== "mouse")
+            touch = { id: event.pointerId, x: event.clientX, y: event.clientY };
+    });
+    board.addEventListener("pointermove", event => {
+        if (!touch || touch.id !== event.pointerId)
+            return;
+
+        const dx = event.clientX - touch.x;
+        const dy = event.clientY - touch.y;
+
+        if (Math.max(Math.abs(dx), Math.abs(dy)) < SWIPE_DISTANCE)
+            return;
+
+        if (Math.abs(dx) > Math.abs(dy))
+            logic.turn(dx > 0 ? "r" : "l");
+        else
+            logic.turn(dy > 0 ? "d" : "u");
+
+        touch.x = event.clientX;
+        touch.y = event.clientY;
+    });
+    for (const type of ["pointerup", "pointercancel"])
+        board.addEventListener(type, () => touch = null);
+
+    // Pause when the player switches to another tab, unless the snake is still waiting.
+    document.addEventListener("visibilitychange", () => {
+        if (document.hidden && logic.isPlaying() && !logic.isWaiting())
+            logic.pause();
+    });
 }
 //------------------------------------------------------------------------------
 
@@ -737,3 +838,6 @@ const level4 = [
     "#   o   t     #               #",
     "###############################"
 ];
+
+initControls();
+initGame();

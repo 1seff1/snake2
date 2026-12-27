@@ -3,6 +3,7 @@
 
 <head>
     <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Snake</title>
 </head>
 
@@ -12,7 +13,8 @@
     </header>
 
     <div>
-        <canvas id="board" width="434" height="434" style="border:1px dotted" tabindex="1">
+        <p id="status" role="status"></p>
+        <canvas id="board" width="434" height="434" style="border:1px dotted; box-sizing:border-box; max-width:100%; touch-action:none">
         </canvas>
 
         <table style="float: bottom; margin-top: 10px; margin-left: 134px;">
@@ -38,9 +40,8 @@
         <p hidden id="fps">fps:</p>
 
         <div style="margin-top: 50px;">
-            <button type="button" onclick="initGame()">Start</button>
-            <button type="button" onclick="pauseGame()">Pause</button>
-            <button type="button" onclick="resume()">Resume</button>
+            <button id="btn_new" type="button">New game</button>
+            <button id="btn_pause" type="button">Pause</button>
         </div>
     </div>
     <footer>
