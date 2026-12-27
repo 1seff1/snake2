@@ -16,7 +16,7 @@ Clone the repo and open `index.html` in a browser. You don't need a server. Pick
 - Then the door in the top wall opens. Go through it to reach the next level.
 - Don't hit a wall, the closed door or yourself.
 
-There are four levels.
+There are ten levels. They start with an empty room and end in a spiral.
 
 ## Make your own level
 

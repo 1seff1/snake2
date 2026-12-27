@@ -4,7 +4,7 @@ Instructions for AI coding agents (Claude Code, Codex, Copilot, Cursor and other
 
 ## What this is
 
-A Snake game in plain JavaScript on a canvas, with four levels. It is a personal side project.
+A Snake game in plain JavaScript on a canvas, with ten levels. It is a personal side project.
 
 ```
 index.html         the page: board, on-screen buttons, sprites as hidden <img> tags
@@ -30,6 +30,8 @@ Everything is in `game/snake.js`, as a classic script without modules, so it run
 
 A level is an array of strings with the same length. `h` must come before `t` when you read from the top left, because the tail is attached to the head. The canvas has room for 31 × 31 tiles.
 
+A level is playable when the snake can reach every dot and the door, and when every passage is at least three tiles wide, so a snake of 12 tiles can turn around.
+
 ## Check a change
 
 There are no tests and no build. Check the syntax, then play in a browser:
@@ -44,7 +46,7 @@ Play at least one level to the end, and test what you changed with the keyboard,
 
 - No libraries, bundler, npm or CDN links.
 - Styles go in `style.css`, not in `style` attributes. The colours follow the sprites.
-- Keep the original sprites and the four levels, unless the owner asks for a change.
+- Keep the original sprites and the first four levels, unless the owner asks for a change.
 - Look at `git status` first. Don't overwrite uncommitted work or commit it with your own changes.
 - Update `README.md` when controls, levels or features change.
 - Plain English, short sentences, no marketing words.
